@@ -1,10 +1,13 @@
-package day00
+package day01
 
 import (
 	"bufio"
+	"cmp"
 	"fmt"
 	"log"
 	"os"
+	"slices"
+	"strconv"
 )
 
 type AocDay1 struct{}
@@ -28,17 +31,48 @@ func (d AocDay1) Puzzle1(useSample int) {
 	scanner.Split(bufio.ScanLines)
 
 	var (
-		line string
+		counts [999]int
+		line   string
 	)
 
 	for scanner.Scan() {
 
 		line = scanner.Text()
 
-		// Just a template to be copied...
-		fmt.Println(line)
+		num, err := strconv.Atoi(line)
+		if err != nil {
+			fmt.Println(err.Error())
+			continue
+		}
+
+		counts[num]++
 
 	}
+
+	type Num struct {
+		val, freq int
+	}
+
+	nums := make([]Num, 0)
+
+	for n, c := range counts {
+		if c == 0 {
+			continue
+		}
+		nums = append(nums, Num{val: n, freq: c})
+	}
+
+	slices.SortFunc(nums, func(a, b Num) int {
+		return cmp.Compare(b.freq, a.freq)
+	})
+
+	calc := 1
+
+	for i := range 3 {
+		calc *= nums[i].val
+	}
+
+	fmt.Println("Total:", calc)
 
 }
 

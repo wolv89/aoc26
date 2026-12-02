@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/wolv89/aoc2026/day01"
+	"github.com/wolv89/aoc26/day01"
 )
 
 var (
