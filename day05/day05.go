@@ -137,4 +137,70 @@ func parseButton(input string) Button {
 
 func (d AocDay5) Puzzle2(useSample int) {
 
+	datafile := DIR + "data.txt"
+	if useSample == 1 {
+		datafile = DIR + "sample.txt"
+	}
+
+	f, err := os.Open(datafile)
+	if err != nil {
+		log.Fatal(err.Error())
+	}
+	defer f.Close()
+
+	scanner := bufio.NewScanner(f)
+	scanner.Split(bufio.ScanLines)
+
+	var (
+		seen  [10_000]bool
+		line  string
+		total int
+	)
+
+	for scanner.Scan() {
+		line = scanner.Text()
+	}
+
+	rawButtons := strings.Split(line, " ")
+	buttons := make([]Button, 0, len(rawButtons))
+
+	for _, rawb := range rawButtons {
+		buttons = append(buttons, parseButton(rawb))
+	}
+
+	var pressAgain func(int)
+	pressAgain = func(x int) {
+
+		seen[x] = true
+		for _, btn := range buttons {
+
+			next := btn.Press(x)
+			if next != 0 && next <= 9999 && !seen[next] {
+				pressAgain(next)
+			}
+
+		}
+
+	}
+
+	for _, button := range buttons {
+
+		start := button.Press(0)
+		if start == 0 {
+			continue
+		}
+
+		pressAgain(start)
+
+	}
+
+	for x, s := range seen {
+		if s {
+			total += x
+		}
+	}
+
+	fmt.Println("")
+	fmt.Println("Total:", total)
+
 }
